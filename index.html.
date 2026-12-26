@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id" data-t="klasik"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photobooth Lily untuk Jein</title>
+<meta name="claude:search" content="Photobooth bertema bunga lily untuk Jein. Berisi strip kenangan dan pembuat strip foto 4 pose yang bisa disimpan, bernuansa pink lembut dan hijau daun.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf4f3;--ink:#3d2b33;--pink:#c4567a;--leaf:#5f7f5b}
+#out{touch-action:none;max-width:100%;height:auto}.chk{display:block;margin:8px;font-size:15px}#result{display:block;width:250px;margin:10px auto}#tray button{font-size:24px;background:#fff;min-width:52px;min-height:48px;vertical-align:middle}
+[data-t=klasik]{--bg:#3b2503;--ink:#faf3e3;--pink:#8a5a2b;--leaf:#5f7f5b}
+.machine{width:min(320px,100%);margin:0 auto;position:relative}
+.head{position:relative;z-index:2;background:linear-gradient(#f4f4f4,#a9a9a9 45%,#d8d8d8);border-radius:16px;padding:8px 14px 10px;box-shadow:0 6px 14px #0006;color:#444;font:600 15px sans-serif;letter-spacing:2px}
+.head i{display:block;height:14px;margin-top:6px;border-radius:9px;background:#222;box-shadow:inset 0 2px 5px #000}
+.paper{overflow:hidden;margin-top:-17px;position:relative;z-index:3;clip-path:inset(0 0 -20px 0)}
+.paper canvas{display:block;width:78%;margin:0 auto}.paper.print canvas{animation:print 3.2s steps(48) both}@keyframes print{from{transform:translateY(-100%)}}
+[data-t=malam]{--bg:#171a33;--ink:#f1ecff;--pink:#8a6fd1;--leaf:#3f7d8c}
+[data-t=taman]{--bg:#eef5e9;--ink:#24361f;--pink:#4f7a45;--leaf:#a5662f}
+[data-t=senja]{--bg:#fff0e2;--ink:#4a2618;--pink:#c4552d;--leaf:#8d4a75}
+body{transition:background .5s,color .5s}
+.bar{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px}.bar button,.chips button{padding:7px 13px;margin:3px;font-size:14px}
+[aria-pressed=true]{outline:3px solid var(--ink)}
+.fx{position:fixed;pointer-events:none;z-index:5;top:0;left:0}
+.petal{width:14px;height:22px;border-radius:50% 0 50% 50%;background:#f3b8ca;opacity:.8;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(60px,105vh) rotate(540deg)}}
+.pop{font-size:22px;color:var(--pink);animation:pop 1s ease-out forwards}@keyframes pop{to{transform:translate(var(--x),var(--y)) scale(1.6);opacity:0}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}#flash.go{animation:flash .5s}@keyframes flash{20%{opacity:.9}}
+.rv{opacity:0;transform:translateY(28px);transition:.8s}.rv.in{opacity:1;transform:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Fraunces,serif;text-align:center}
+section{max-width:520px;margin:0 auto;padding:40px 20px}h1{font-size:40px;line-height:1.15;margin:8px 0}h2{margin:0 0 6px}
+button,.btn{font:600 16px Fraunces,serif;background:var(--pink);color:#fff;border:0;border-radius:99px;padding:13px 22px;margin:6px;cursor:pointer;display:inline-block}
+.alt{background:var(--leaf)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<path id="p" d="M0 0C-17-18-16-45 0-66C16-45 17-18 0 0Z"/>
+<g id="lily"><g fill="#fff" stroke="#e3a3b8" stroke-width="1.5"><use href="#p"/><use href="#p" transform="rotate(60)"/><use href="#p" transform="rotate(120)"/><use href="#p" transform="rotate(180)"/><use href="#p" transform="rotate(240)"/><use href="#p" transform="rotate(300)"/></g>
+<g stroke="#8a9a5b" stroke-width="2" fill="none"><path d="M0 0Q5-18 16-30M0 0Q-9-15-20-24M0 0Q0-18-2-35"/></g><g fill="#b5653a"><circle cx="16" cy="-30" r="4"/><circle cx="-20" cy="-24" r="4"/><circle cx="-2" cy="-35" r="4"/></g></g></defs></svg>
+<div id="flash"></div>
+<nav class="bar" aria-label="Pilih tema"><button data-theme="klasik" aria-pressed="true">Klasik</button><button data-theme="pink">Lily</button><button data-theme="malam">Malam</button><button data-theme="taman">Taman</button><button data-theme="senja">Senja</button><label class="chips"><button type="button" id="pick">Ganti lagu</button><input id="songfile" type="file" accept="audio/*" hidden></label><button id="music" class="alt" aria-pressed="false">♪ Musik</button></nav>
+
+<section>
+<style>.hero svg{width:190px;height:190px;animation:bloom 1.6s ease-out both}@keyframes bloom{from{transform:scale(.2) rotate(-50deg);opacity:0}}</style>
+<div class="hero"><svg viewBox="-70 -70 140 140" aria-label="Bunga lily"><use href="#lily"/></svg>
+<h1>Hai, Jein</h1><p>Aku bikin photobooth kecil buat kita, lengkap dengan bunga kesukaanmu.</p>
+<a class="btn" href="#kenangan">Masuk</a></div>
+</section>
+
+<section id="kenangan">
+<style>.strip{width:250px;margin:18px auto;background:#fff;padding:12px 12px 6px;box-shadow:0 10px 30px #3d2b3326;transform:rotate(-2deg)}
+.slot{display:block;position:relative;aspect-ratio:4/3;background:#f3dde3;margin-bottom:10px;overflow:hidden;cursor:pointer}
+.slot svg{width:80px;height:80px;position:absolute;left:50%;top:44%;transform:translate(-50%,-50%)}
+.slot span{position:absolute;left:0;right:0;bottom:4px;font:600 19px Caveat,cursive}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.slot input{display:none}
+.strip p{font:600 22px Caveat,cursive;margin:0}</style>
+<h2>Strip kenangan kita</h2><p>Ketuk kotak untuk memasang foto.</p>
+<div class="strip" id="memo"></div>
+<a class="btn" href="#booth">Foto baru, yuk</a>
+</section>
+
+<section id="booth">
+<style>video{width:100%;max-width:340px;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#000;transform:scaleX(-1)}
+#count{font:600 56px Fraunces,serif;color:var(--pink);min-height:80px}#out{width:250px;margin:16px auto;display:block;box-shadow:0 10px 30px #3d2b3326}</style>
+<h2>Photobooth</h2><p>Tiga pose: senyum, lucu, lalu yang paling manis.</p>
+<div class="chips" aria-label="Filter foto"><button data-f="asli" aria-pressed="false">Asli</button><button data-f="digi" aria-pressed="false">Digicam 2000</button><button data-f="ccd" aria-pressed="false">CCD Dingin</button><button data-f="hangat" aria-pressed="false">Film Hangat</button><button data-f="flash" aria-pressed="false">Flash</button><button data-f="vhs" aria-pressed="false">VHS</button><button data-f="vintage" aria-pressed="false">Vintage</button><button data-f="pudar" aria-pressed="false">Pudar</button><button data-f="bw" aria-pressed="true">Hitam Putih</button><button data-f="sepia" aria-pressed="false">Sepia</button><button data-f="pink" aria-pressed="false">Pink</button><button data-f="malam" aria-pressed="false">Night Shot</button></div>
+<label class="chk"><input type="checkbox" id="stamp"> Cap tanggal ala digicam</label>
+<video id="v" playsinline muted hidden></video><div id="count" aria-live="polite" hidden></div>
+<button id="cam">Buka kamera</button><button id="shoot" hidden>Mulai 3-2-1</button>
+<label class="btn alt">Pilih 3 foto<input id="files" type="file" accept="image/*" multiple hidden></label>
+<p id="msg"></p><div id="editor">
+<h2>Tempel stiker</h2><p>Ketuk stiker, lalu geser di atas foto.</p>
+<div id="tray" class="chips"></div>
+<div class="machine"><div class="head">PHOTO BOOTH<i></i></div><div class="paper" id="paper"><canvas id="out" aria-label="Strip foto, stiker bisa digeser"></canvas></div></div>
+<div class="chips"><button id="big">Besarkan</button><button id="small">Kecilkan</button><button id="turn">Putar</button><button id="del">Hapus</button></div>
+<button id="save">Simpan foto</button><button id="savev" class="alt">Simpan + lagu (video)</button>
+<p id="vmsg" aria-live="polite"></p><video id="result" controls playsinline hidden></video>
+</div>
+</section>
+
+<section><style>.end{font:600 26px/1.35 Caveat,cursive}</style>
+<p class="end">Makasih sudah jadi bagian favorit di hari-hariku.<br>Aku sayang kamu, Jein.<br>— Rival</p></section>
+
+<script>
+const $=i=>document.getElementById(i);
+['Pertama ketemu','Kencan pertama','Momen favoritku','Kita sekarang'].forEach(t=>{
+ const l=document.createElement('label');l.className='slot';
+ l.innerHTML='<svg viewBox="-70 -70 140 140"><use href="#lily"/></svg><span>'+t+'</span><input type="file" accept="image/*">';
+ l.querySelector('input').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=l.querySelector('img')||l.appendChild(new Image());i.src=URL.createObjectURL(f);i.alt=t};
+ $('memo').appendChild(l)});
+$('memo').insertAdjacentHTML('beforeend','<p>Jein &amp; Rival</p>');
+
+let stream,blob,downloads=null,busy=false;
+window.claude?.use?.('downloads').then(d=>downloads=d);
+const stop=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;$('v').hidden=$('shoot').hidden=true;$('cam').hidden=false};
+$('cam').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+ $('v').srcObject=stream;await $('v').play();$('v').hidden=$('shoot').hidden=false;$('cam').hidden=true;$('msg').textContent=''}
+ catch(e){stop();$('msg').textContent='Kamera belum bisa dipakai di sini. Pakai "Pilih 3 foto", ya.'}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function crop(src,w,h,mirror){const c=document.createElement('canvas');c.width=500;c.height=500;const x=c.getContext('2d'),s=Math.max(500/w,500/h);
+ if(mirror){x.translate(500,0);x.scale(-1,1)}x.drawImage(src,(500-w*s)/2,(500-h*s)/2,w*s,h*s);return c}
+$('shoot').onclick=async()=>{if(busy)return;busy=true;$('shoot').disabled=true;const shots=[],v=$('v');$('count').hidden=false;
+ for(let n=0;n<3;n++){for(let i=3;i;i--){$('count').textContent=i;await wait(800)}$('count').textContent='Cekrek!';flash();shots.push(crop(v,v.videoWidth,v.videoHeight,true));await wait(700)}
+ $('count').hidden=true;stop();busy=false;$('shoot').disabled=false;build(shots);done()};
+$('files').onchange=async e=>{const f=[...e.target.files].slice(0,3);e.target.value='';if(!f.length)return;
+ try{const shots=[];for(const x of f){const i=new Image();i.src=URL.createObjectURL(x);await i.decode();shots.push(crop(i,i.naturalWidth,i.naturalHeight))}
+ stop();build(shots);done();$('msg').textContent=f.length<3?'Baru '+f.length+' foto. Pilih 3 sekaligus untuk strip penuh.':''}
+ catch(err){$('msg').textContent='Foto itu tidak bisa dibuka. Coba JPG atau PNG.'}};
+function flower(x,cx,cy,r){x.save();x.translate(cx,cy);x.scale(r/66,r/66);x.fillStyle='#fff';x.strokeStyle='#e3a3b8';x.lineWidth=3;
+ const p=new Path2D('M0 0C-17-18-16-45 0-66C16-45 17-18 0 0Z');for(let i=0;i<6;i++){x.fill(p);x.stroke(p);x.rotate(Math.PI/3)}
+ x.fillStyle='#b5653a';for(const [a,b] of [[16,-30],[-20,-24],[-2,-35]]){x.beginPath();x.arc(a,b,5,0,7);x.fill()}x.restore()}
+let base,stickers=[],sel=null;
+function build(shots){last=shots;const c=document.createElement('canvas');c.width=600;c.height=1728;const x=c.getContext('2d');
+ const [paper,text]=PAPER[theme];x.fillStyle=paper;x.fillRect(20,20,560,1688);
+ const dot=(a,b)=>{x.beginPath();x.arc(a,b,21,0,7);x.fill()};
+ for(let a=40;a<=560;a+=40){dot(a,22);dot(a,1706)}for(let b=44;b<=1690;b+=41.15){dot(22,b);dot(578,b)}
+ for(let i=0;i<3;i++){const y=50+i*514;if(shots[i])x.drawImage(filtered(shots[i]),50,y);else{x.fillStyle='#fff';x.fillRect(50,y,500,500)}}
+ x.fillStyle=text;x.textAlign='center';x.font='600 60px Caveat,cursive';x.fillText('Jein & Rival',300,1638);
+ x.font='26px Fraunces,serif';x.fillText(new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),300,1678);
+ flower(x,52,52,46);flower(x,550,1588,46);
+ base=c;$('out').width=600;$('out').height=1728;draw()}
+const STICKERS=['lily','buket','🎀','💗','✨','🐱','🧸','🐰','🍓','🌷','👑','🕶️','🦋','☁️','love u','cantik!'];
+function sticker(x,k,px,py,size,rot){x.save();x.translate(px,py);x.rotate(rot);const r=size/2;
+ if(k==='lily')flower(x,0,0,r);
+ else if(k==='buket'){x.strokeStyle='#5f7f5b';x.lineWidth=size*.04;for(const d of[-.5,0,.5]){x.beginPath();x.moveTo(0,r);x.lineTo(d*r,-r*.3);x.stroke()}flower(x,-r*.5,-r*.25,r*.55);flower(x,r*.5,-r*.25,r*.55);flower(x,0,-r*.6,r*.6);x.textAlign='center';x.textBaseline='middle';x.font=size*.4+'px serif';x.fillText('🎀',0,r*.55)}
+ else{x.textAlign='center';x.textBaseline='middle';
+  if(/^[a-z]/.test(k)){x.font=`600 ${size*.42}px Caveat,cursive`;const w=x.measureText(k).width+size*.3;x.fillStyle='#fff';x.strokeStyle='#c4567a';x.lineWidth=4;x.beginPath();x.ellipse(0,0,w/2+8,size*.32,0,0,7);x.fill();x.stroke();x.fillStyle='#c4567a';x.fillText(k,0,3)}
+  else{x.font=size*.8+'px serif';x.fillStyle='#000';x.fillText(k,0,0)}}
+ x.restore()}
+function draw(t){const c=$('out'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(base,0,0);stickers.forEach(s=>sticker(x,s.k,s.x,s.y,s.size,s.rot));
+ if(t===undefined&&sel){x.strokeStyle='#c4567a';x.lineWidth=3;x.setLineDash([10,8]);x.strokeRect(sel.x-sel.size/2,sel.y-sel.size/2,sel.size,sel.size);x.setLineDash([])}}
+STICKERS.forEach(k=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Stiker '+k);
+ if(k==='lily'||k==='buket'){const c=document.createElement('canvas');c.width=c.height=72;c.style.width=c.style.height='36px';c.style.verticalAlign='middle';sticker(c.getContext('2d'),k,36,38,66,0);b.appendChild(c);b.style.background='#f3dde3'}else{b.textContent=k;if(/^[a-z]/.test(k))b.style.cssText='font-size:15px;color:#c4567a'}
+ b.onclick=()=>{if(!base||busyV)return;const r=$('out').getBoundingClientRect(),y=Math.min(Math.max((innerHeight/2-r.top)*base.height/r.height,100),base.height-100);sel={k,x:150+Math.random()*300,y,size:150,rot:0};stickers.push(sel);draw();$('out').scrollIntoView({block:'nearest',behavior:'smooth'})};$('tray').appendChild(b)});
+let drag=null;
+const pos=e=>{const r=$('out').getBoundingClientRect();return[(e.clientX-r.left)*base.width/r.width,(e.clientY-r.top)*base.height/r.height]};
+$('out').addEventListener('pointerdown',e=>{if(busyV)return;const[px,py]=pos(e);sel=[...stickers].reverse().find(s=>Math.abs(px-s.x)<s.size/2&&Math.abs(py-s.y)<s.size/2)||null;if(sel){drag=[sel.x-px,sel.y-py];$('out').setPointerCapture(e.pointerId)}draw()});
+$('out').addEventListener('pointermove',e=>{if(!drag||!sel)return;const[px,py]=pos(e);sel.x=px+drag[0];sel.y=py+drag[1];draw()});
+['pointerup','pointercancel'].forEach(n=>$('out').addEventListener(n,()=>drag=null));
+const edit=f=>()=>{if(sel&&!busyV){f(sel);draw()}};
+$('big').onclick=edit(s=>s.size=Math.min(s.size*1.2,500));$('small').onclick=edit(s=>s.size=Math.max(s.size/1.2,50));$('turn').onclick=edit(s=>s.rot+=Math.PI/12);
+$('del').onclick=edit(s=>{stickers=stickers.filter(q=>q!==s);sel=null});
+async function store(b,name){if(window.claude){if(!downloads)throw 0;await downloads.save({filename:name,data:b});return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+$('save').onclick=()=>{if(busyV)return;sel=null;draw();$('out').toBlob(async b=>{try{await store(b,'strip-jein-rival.png')}catch(e){const i=new Image();i.src=$('out').toDataURL();i.style.width='250px';i.alt='Tekan lama untuk menyimpan';$('vmsg').textContent='Tekan lama gambar ini untuk menyimpan:';$('vmsg').appendChild(i)}},'image/png')};
+// video strip + lagu (15 detik)
+let busyV=false,songURL='musik.mp3';
+$('savev').onclick=async()=>{if(busyV)return;const msg=t=>$('vmsg').textContent=t;
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){msg('Browser ini belum bisa membuat video. Coba Chrome atau Safari terbaru.');return}
+ busyV=true;sel=null;music(false);let ctx,au;
+ try{ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();au=new Audio(songURL);
+  const out=ctx.createMediaStreamDestination();ctx.createMediaElementSource(au).connect(out);
+  await au.play();
+  const c=document.createElement('canvas');c.width=480;c.height=Math.round(base.height*.8/2)*2;const x=c.getContext('2d');draw(0);
+  const still=document.createElement('canvas');still.width=c.width;still.height=c.height;const sx=still.getContext('2d');sx.fillStyle=getComputedStyle(document.body).backgroundColor;sx.fillRect(0,0,c.width,c.height);sx.drawImage($('out'),0,0,c.width,c.height);
+  const frame=()=>{const t=performance.now()/1000;x.drawImage(still,0,0);for(let i=0;i<14;i++){x.save();x.translate((i*97+Math.sin(t+i)*30)%c.width,(i*211+t*90)%c.height);x.rotate(t+i);x.fillStyle='rgba(243,150,180,.8)';x.beginPath();x.ellipse(0,0,6,11,0,0,7);x.fill();x.restore()}};
+  frame();const stream=c.captureStream(30);out.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  const type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const rec=new MediaRecorder(stream,type?{mimeType:type}:undefined),parts=[];rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
+  const end=new Promise(r=>rec.onstop=r);rec.start();const loop=setInterval(frame,33);
+  for(let i=15;i;i--){msg('Merekam video… '+i+' detik. Jangan tutup halaman.');await wait(1000)}
+  clearInterval(loop);rec.stop();await end;stream.getTracks().forEach(t=>t.stop());
+  const b=new Blob(parts,{type:rec.mimeType}),name='strip-jein-rival.'+(rec.mimeType.includes('mp4')?'mp4':'webm');
+  $('result').src=URL.createObjectURL(b);$('result').hidden=false;msg('Video jadi.');
+  try{await store(b,name)}catch(e){msg('Video jadi, tapi belum tersimpan. Coba dari GitHub Pages di browser.')}
+ }catch(e){msg('Video gagal dibuat. Pastikan lagunya ada (tombol Ganti lagu).')}
+ au?.pause();ctx?.close();busyV=false;draw()};
+var theme='klasik',filter='bw',last;
+const PAPER={klasik:['#faf3e3','#3b2503'],pink:['#f6dfe6','#3d2b33'],malam:['#242850','#f1ecff'],taman:['#dcebd3','#24361f'],senja:['#ffd9bd','#4a2618']};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function press(sel,b){document.querySelectorAll(sel).forEach(e=>e.setAttribute('aria-pressed',e===b))}
+document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{theme=b.dataset.theme;document.documentElement.dataset.t=theme;press('[data-theme]',b);build(last||[])});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;press('[data-f]',b);$('v').style.filter=CSSF[filter]||'';build(last||[])});
+$('stamp').onchange=()=>{build(last||[])};
+const CSSF={digi:'contrast(1.2) saturate(1.35) brightness(1.08)',ccd:'saturate(.9) hue-rotate(12deg) brightness(1.1)',hangat:'sepia(.3) saturate(1.3)',flash:'brightness(1.3) contrast(1.15)',vhs:'saturate(1.5) blur(1px)',vintage:'sepia(.55) contrast(.9)',pudar:'saturate(.6) contrast(.85) brightness(1.1)',bw:'grayscale(1)',sepia:'sepia(1)',pink:'sepia(.3) hue-rotate(-30deg) saturate(1.4)',malam:'grayscale(1) sepia(1) hue-rotate(60deg) saturate(2)'};
+// per filter: kontras, terang, saturasi, geser R G B, bintik, vinyet
+const LOOK={digi:[1.2,8,1.35,4,0,8,22,.25],ccd:[1.08,14,.9,-8,4,18,16,.15],hangat:[1.05,6,1.15,20,6,-16,18,.35],flash:[1.22,28,1.05,4,2,6,8,.55],vhs:[.95,6,1.4,6,-4,12,30,.3],vintage:[.9,10,.65,24,8,-18,26,.5],pudar:[.82,26,.6,6,2,8,12,0],bw:[1.15,0,0,0,0,0,14,.3],sepia:[1,0,0,40,16,-14,10,.3],pink:[.95,12,1.05,28,-2,18,8,0],malam:[1.1,10,0,-40,30,-40,34,.6]};
+function filtered(src){const L=LOOK[filter],stamp=$('stamp').checked;if(!L&&!stamp)return src;const W=src.width,H=src.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(src,0,0);
+ if(L){const [ct,br,sat,R,G,B,noise,vig]=L,im=x.getImageData(0,0,W,H),d=im.data,o=d.slice();
+  for(let i=0;i<d.length;i+=4){let r=o[i],g=o[i+1],b=o[i+2];if(filter==='vhs'){r=o[i+16]??r;b=o[i-16]??b}
+   const l=.3*r+.59*g+.11*b,n=(Math.random()-.5)*noise,line=filter==='vhs'&&((i/4/W|0)%4===0)?-18:0,f=v=>(l+(v-l)*sat-128)*ct+128+br+n+line;
+   d[i]=f(r)+R;d[i+1]=f(g)+G;d[i+2]=f(b)+B}
+  x.putImageData(im,0,0);
+  if(vig){const v=x.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.68);v.addColorStop(0,'#0000');v.addColorStop(1,`rgba(0,0,0,${vig})`);x.fillStyle=v;x.fillRect(0,0,W,H)}}
+ if(stamp){const t=new Date(),z=n=>String(n).padStart(2,'0');x.font='bold 24px monospace';x.textAlign='right';x.fillStyle='#ff9a2e';x.fillText(`${z(t.getDate())} ${z(t.getMonth()+1)} '${String(t.getFullYear()).slice(2)}`,W-16,H-16)}
+ return c}
+function fx(cls,css,ms,txt=''){const e=document.createElement('i');e.className='fx '+cls;e.style.cssText=css;e.textContent=txt;document.body.appendChild(e);setTimeout(()=>e.remove(),ms)}
+function burst(px,py,n=8){if(calm)return;for(let i=0;i<n;i++){const a=i/n*6.283;fx('pop',`left:${px}px;top:${py}px;--x:${Math.cos(a)*70}px;--y:${Math.sin(a)*70}px`,1000,i%2?'\u2665':'\u2726')}}
+function flash(){const f=$('flash');f.classList.remove('go');void f.offsetWidth;if(!calm)f.classList.add('go')}
+function done(){const p=$('paper');p.classList.remove('print');void p.offsetWidth;p.classList.add('print');burst(innerWidth/2,innerHeight/2,24);$('out').scrollIntoView({behavior:'smooth'})}
+addEventListener('pointerdown',e=>burst(e.clientX,e.clientY,6));
+if(!calm)setInterval(()=>{const d=7+Math.random()*6;fx('petal',`left:${Math.random()*100}vw;top:-30px;animation-duration:${d}s`,d*1000)},600);
+const io=new IntersectionObserver(a=>a.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.05});
+document.querySelectorAll('section').forEach(e=>{e.classList.add('rv');io.observe(e)});
+document.querySelectorAll('.slot').forEach((l,n)=>{const i=new Image();i.alt='Kenangan '+(n+1);i.onload=()=>l.appendChild(i);i.src='foto/'+(n+1)+'.jpg'});
+
+// musik: pakai musik.mp3 kalau ada, kalau tidak, melodi kotak musik buatan sendiri
+let ac,timer,step=0,on=false,useMp3=false;
+const song=new Audio('musik.mp3');song.loop=true;song.oncanplaythrough=()=>useMp3=true;song.load();
+const NOTES=[523,659,784,988,880,784,659,0,587,698,880,1047,988,784,587,0,523,659,880,784,698,659,587,0,494,587,784,698,659,587,523,0];
+function note(f,len,vol){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
+function tick(){const f=NOTES[step%32];if(f)note(f,1.4,.12);if(step%8===0)note([262,294,220,196][(step/8)%4],3,.08);step++}
+function music(play){on=play;$('music').setAttribute('aria-pressed',play);$('music').textContent=play?'♪ Jeda':'♪ Musik';clearInterval(timer);song.pause();
+ if(!play)return;if(useMp3){song.play().catch(()=>music(false));return}
+ ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();tick();timer=setInterval(tick,380)}
+$('music').onclick=()=>music(!on);
+document.querySelector('.hero a').addEventListener('click',()=>{if(!on)music(true)});
+
+$('pick').onclick=()=>$('songfile').click();
+$('songfile').onchange=e=>{const f=e.target.files[0];if(!f)return;music(false);songURL=URL.createObjectURL(f);song.src=songURL;useMp3=true;music(true)};
+document.fonts.ready.then(()=>build(last||[]));build([]);
+</script></body></html>
